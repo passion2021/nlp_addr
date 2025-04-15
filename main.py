@@ -1,11 +1,15 @@
-from urllib.request import Request
+import json
+import traceback
 import addressrec
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from schema import Item, ResponseModel
 from loguru import logger
+import os
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
 
 def warm_up():
     addressrec.run('王志超029-68216000新疆维吾尔自治区乌鲁木齐市沙依巴克区西虹东路463号', True, False)
@@ -22,21 +26,35 @@ app.add_middleware(
     allow_headers=["*"],  # 允许的请求头
 )
 
+# 确保 logs 目录存在
+log_dir = "logs"
+if not os.path.exists(log_dir):
+    os.makedirs(log_dir)
+
+# 配置 loguru 的日志输出
+logger.add(f"{log_dir}/app.log", rotation="1 week", retention="1 month", compression="zip")
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     # 获取错误详情
     error_details = exc.errors()
-    print(error_details)
+
+    # 获取异常堆栈信息
+    stack_trace = traceback.format_exc()
+    # 将堆栈信息与错误一起记录
     custom_error = {
         "state": 1024,
         "msg": str(error_details[0].get("msg")),
         "data": error_details,
     }
+    # 记录日志
+    logger.error(f"{json.dumps(custom_error)}\n{stack_trace}")
+    # 返回自定义的错误响应
     return JSONResponse(status_code=400, content=custom_error)
 
 
-@app.post("/extract_addr",tags=["地址提取"], description="")
+@app.post("/extract_addr", tags=["地址提取"], description="")
 def extract_addr(item: Item):
     text = item.text
     addr = addressrec.run(text, True, False)
@@ -48,5 +66,4 @@ def extract_addr(item: Item):
 
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run(app, host="0.0.0.0", port=18000)
