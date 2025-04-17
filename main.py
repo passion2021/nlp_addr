@@ -10,12 +10,10 @@ import os
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.openapi.docs import (
-    get_redoc_html,
     get_swagger_ui_html,
-    get_swagger_ui_oauth2_redirect_html,
 )
 from fastapi.staticfiles import StaticFiles
-from settings import BASE_URL
+from settings import BASE_URL, LOG_DIR
 
 
 def warm_up():
@@ -48,13 +46,8 @@ async def custom_swagger_ui_html():
     )
 
 
-# 确保 logs 目录存在
-log_dir = "logs"
-if not os.path.exists(log_dir):
-    os.makedirs(log_dir)
-
 # 配置 loguru 的日志输出
-logger.add(f"{log_dir}/app.log", rotation="1 week", retention="1 month", compression="zip")
+logger.add(f"{LOG_DIR}/app.log", rotation="1 week", retention="1 month", compression="zip")
 
 
 @app.exception_handler(RequestValidationError)
