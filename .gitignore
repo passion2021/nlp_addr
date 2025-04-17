@@ -179,3 +179,4 @@ testcases/html
 bge_onnx/
 .chainlit
 .files
+/static

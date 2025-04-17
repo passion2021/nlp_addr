@@ -9,6 +9,13 @@ from loguru import logger
 import os
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import (
+    get_redoc_html,
+    get_swagger_ui_html,
+    get_swagger_ui_oauth2_redirect_html,
+)
+from fastapi.staticfiles import StaticFiles
+from settings import BASE_URL
 
 
 def warm_up():
@@ -17,7 +24,9 @@ def warm_up():
 
 
 warm_up()
-app = FastAPI()
+app = FastAPI(
+    docs_url=None
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # 允许的域名
@@ -25,6 +34,19 @@ app.add_middleware(
     allow_methods=["*"],  # 允许的 HTTP 方法
     allow_headers=["*"],  # 允许的请求头
 )
+static_dir = os.path.join(BASE_URL, 'static')
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html():
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title="Custom Swagger UI",
+        swagger_js_url="/static/swagger-ui-bundle.js",
+        swagger_css_url="/static/swagger-ui.css"
+    )
+
 
 # 确保 logs 目录存在
 log_dir = "logs"
@@ -66,4 +88,5 @@ def extract_addr(item: Item):
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=18000)
