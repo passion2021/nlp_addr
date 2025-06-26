@@ -22,8 +22,41 @@ def warm_up():
 
 
 warm_up()
+
+
+async def global_exception_handler(request, exc):
+    exc_info = f'{type(exc).__name__}: {str(exc)}'
+    logger.error(f"\n{exc_info}\n{request.url} {request.method}\n{traceback.format_exc()}")
+    return JSONResponse(status_code=500, content={"code": 500, "msg": "Server Error",
+                                                  "data": {"error": exc_info}})
+
+
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    # 获取错误详情
+    error_details = exc.errors()
+
+    # 获取异常堆栈信息
+    stack_trace = traceback.format_exc()
+    # 将堆栈信息与错误一起记录
+    custom_error = {
+        "code": 400,
+        "msg": str(error_details[0].get("msg")),
+        "data": error_details,
+    }
+    # 记录日志
+    logger.error(f"{json.dumps(custom_error)}\n{stack_trace}")
+    # 返回自定义的错误响应
+    return JSONResponse(status_code=400, content=custom_error)
+
+
+exception_handlers = {
+    Exception: global_exception_handler,
+    RequestValidationError: validation_exception_handler
+}
+
 app = FastAPI(
-    docs_url=None
+    docs_url=None,
+    exception_handlers=exception_handlers
 )
 app.add_middleware(
     CORSMiddleware,
@@ -50,25 +83,6 @@ async def custom_swagger_ui_html():
 logger.add(f"{LOG_DIR}/app.log", rotation="1 week", retention="1 month", compression="zip")
 
 
-@app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    # 获取错误详情
-    error_details = exc.errors()
-
-    # 获取异常堆栈信息
-    stack_trace = traceback.format_exc()
-    # 将堆栈信息与错误一起记录
-    custom_error = {
-        "state": 1024,
-        "msg": str(error_details[0].get("msg")),
-        "data": error_details,
-    }
-    # 记录日志
-    logger.error(f"{json.dumps(custom_error)}\n{stack_trace}")
-    # 返回自定义的错误响应
-    return JSONResponse(status_code=400, content=custom_error)
-
-
 @app.post("/extract_addr", tags=["地址提取"], description="")
 def extract_addr(item: Item):
     text = item.text
@@ -77,8 +91,6 @@ def extract_addr(item: Item):
 
 
 # 运行 FastAPI 应用
-
-
 if __name__ == "__main__":
     import uvicorn
 

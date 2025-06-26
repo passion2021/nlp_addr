@@ -39,8 +39,7 @@ def view_data_4(df):
     for index, row in df.iterrows():
         content = row.iloc[0]
         print(content)
-        nlp_extract_addr(content)
-
+        print(nlp_extract_addr(content))
         print()
         break
 
