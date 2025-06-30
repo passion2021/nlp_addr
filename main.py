@@ -27,7 +27,7 @@ warm_up()
 async def global_exception_handler(request, exc):
     exc_info = f'{type(exc).__name__}: {str(exc)}'
     logger.error(f"\n{exc_info}\n{request.url} {request.method}\n{traceback.format_exc()}")
-    return JSONResponse(status_code=500, content={"code": 500, "msg": "Server Error",
+    return JSONResponse(status_code=500, content={"state": 500, "msg": "Server Error",
                                                   "data": {"error": exc_info}})
 
 
@@ -39,7 +39,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     stack_trace = traceback.format_exc()
     # 将堆栈信息与错误一起记录
     custom_error = {
-        "code": 400,
+        "state": 400,
         "msg": str(error_details[0].get("msg")),
         "data": error_details,
     }
