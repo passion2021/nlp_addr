@@ -180,3 +180,5 @@ bge_onnx/
 .chainlit
 .files
 /logs
+
+/libs/easy_llm

@@ -14,6 +14,17 @@ class Item(BaseModel):
             ]
         }
     }
+class LLMExtractAddr(BaseModel):
+    text: str
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "text":"师 18547621186  内蒙古自治区赤峰市巴林右旗大板镇详细地址: 242县道巴林丽都6号楼楼下妈妈驿站"
+                }
+            ]
+        }
+    }
 # 定义统一的响应格式
 class ResponseModel(BaseModel):
     state: int

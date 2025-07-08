@@ -4,7 +4,7 @@ import addressrec
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from schema import Item, ResponseModel
+from schema import Item, ResponseModel, LLMExtractAddr
 from loguru import logger
 import os
 from fastapi import Request
@@ -14,10 +14,12 @@ from fastapi.openapi.docs import (
 )
 from fastapi.staticfiles import StaticFiles
 from settings import BASE_URL, LOG_DIR
+from llm import llm_extract, load_model
 
 
 def warm_up():
     addressrec.run('王志超029-68216000新疆维吾尔自治区乌鲁木齐市沙依巴克区西虹东路463号', True, False)
+    load_model()
     logger.info("warm up success")
 
 
@@ -81,6 +83,13 @@ async def custom_swagger_ui_html():
 
 # 配置 loguru 的日志输出
 logger.add(f"{LOG_DIR}/app.log", rotation="1 week", retention="1 month", compression="zip")
+
+
+@app.post("/llm_extract_addr", tags=["llm地址提取-慢速"], description="")
+def extract_addr(item: LLMExtractAddr):
+    text = item.text
+    addr = llm_extract(text)
+    return ResponseModel(state=200, msg="ok", data=addr)
 
 
 @app.post("/extract_addr", tags=["地址提取"], description="")

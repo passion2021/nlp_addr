@@ -1,7 +1,2 @@
 import addressrec
-print(addressrec.run('王志超029-68216000新疆维吾尔自治区乌鲁木齐市沙依巴克区西虹东路463号', True, False))
-
-# addressrec.run(text, town_village, town_village)
-# "text":"王志超029-68216000新疆维吾尔自治区乌鲁木齐市沙依巴克区西虹东路463号",
-# "town_village": True, //可不传默认True 指定参数town_village(bool)，可获取乡镇、村、社区两级详细地名
-# "change2new": False //可不传默认True 指定参数change2new(bool)可自动将旧地址转换为新地址
+print(addressrec.run('收货人:东东手机号码:17603633692所在地区:黑龙江省 哈尔滨市 南冈区 主铺详细地址:恒大珺庭8号楼二单元501室', True, False))
