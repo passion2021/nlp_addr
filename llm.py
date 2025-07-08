@@ -17,6 +17,7 @@ def llm_extract_human_name(text: str) -> Union[str, None]:
     提取以下地址中的人名。
 
     # 提取规则
+    只提取一个人名。
     人名通常在最前。
     人名包括中文名、英文名。
 
