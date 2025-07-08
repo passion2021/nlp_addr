@@ -14,7 +14,7 @@ from fastapi.openapi.docs import (
 )
 from fastapi.staticfiles import StaticFiles
 from settings import BASE_URL, LOG_DIR
-from llm import llm_extract, load_model
+from llm import llm_extract, load_model, llm_extract_human_name
 
 
 def warm_up():
@@ -83,6 +83,15 @@ async def custom_swagger_ui_html():
 
 # 配置 loguru 的日志输出
 logger.add(f"{LOG_DIR}/app.log", rotation="1 week", retention="1 month", compression="zip")
+
+
+@app.post("/llm_nlp_extract_addr", tags=["nlp+llm混合地址提取"], description="")
+def extract_addr(item: LLMExtractAddr):
+    text = item.text
+    addr = addressrec.run(text, True, False)
+    human_name = llm_extract_human_name(text)
+    addr["name"] = human_name
+    return ResponseModel(state=200, msg="ok", data=addr)
 
 
 @app.post("/llm_extract_addr", tags=["llm地址提取-慢速"], description="")

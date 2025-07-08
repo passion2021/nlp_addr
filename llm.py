@@ -10,6 +10,26 @@ def load_model(model: str = "qwen2.5:14b"):
     for chunk in qwen2_5_14b.stream([{'role': 'user', 'content': '你好'}]):
         resp += chunk
 
+
+def llm_extract_human_name(text: str) -> dict[str, Any] | str:
+    prompt_human_name = '''
+    # 任务说明
+    提取如下地址信息中的人名信息，人名通常在最前。
+    如果提取不到人名信息，则返回空字符串。
+    # 地址内容
+    {addr}
+    '''
+    output_human_name = '''
+    # 回复格式
+    不要返回多余的内容(解释、说明等)，未提取到的字段给空字符串
+    '''
+    messages = MsgList(HumanMsg(content=prompt_human_name.format(addr=text) + output_human_name))
+    output = ''
+    for i in qwen2_5_14b.stream(messages.to_json()):
+        output += i
+    return output
+
+
 def llm_extract(text: str) -> dict[str, Any] | None:
     prompt = '''
 # 任务说明
