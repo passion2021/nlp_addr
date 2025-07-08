@@ -1,7 +1,4 @@
 # 地址解析识别python版本
-> 👉[JavaScript版本](https://github.com/wzc570738205/smartParsePro)
-
-### [🔗在线体验huggingface](https://huggingface.co/spaces/wzc2334234/address) | [🔗在线体验colab](https://colab.research.google.com/drive/1AQ4UAT8N6KeZCSNXfKmrlCaVyah72bKy#scrollTo=gIU_U088qX-g)
 
 ![image](https://github.com/wzc570738205/smartParsePro-py/assets/21350874/31616156-bdc6-4124-bda2-af63fc168d8b)
 
@@ -171,12 +168,3 @@ if __name__ == '__main__':
  'village': ''}
 -----------------
 ```
-#### LICENSE：[Apache License](https://github.com/wzc570738205/smartParsePro/blob/master/LICENSE)
-#### IDE:致谢[JetBrains](https://www.jetbrains.com/?from=smartParsePro)为本项目提供免费license支持
-[![JetBrains](http://cdn.wangzc.wang/LOGO-1.png)](https://www.jetbrains.com/?from=smartParsePro)
-#### 联系我，欢迎交流
-<img src="https://user-images.githubusercontent.com/33707245/211184007-971089c8-bdea-4d99-80d9-78de2fd59e01.png" width="300px">
-
-#### qq交流群
-
-![WX20210922-091703.png](https://cdn.wangzc.wang/uPic/WX20210922-09170315%20.png)
