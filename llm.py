@@ -1,5 +1,5 @@
-from typing import Any
-
+from typing import Any, Union
+import re
 from libs.easy_llm import *
 from libs.easy_llm import MsgList
 from libs.easy_llm.utils.extract_tools import json_parse_dirty
@@ -11,23 +11,37 @@ def load_model(model: str = "qwen2.5:14b"):
         resp += chunk
 
 
-def llm_extract_human_name(text: str) -> dict[str, Any] | str:
+def llm_extract_human_name(text: str) -> Union[str, None]:
     prompt_human_name = '''
     # 任务说明
-    提取如下地址信息中的人名信息，人名通常在最前。
-    如果提取不到人名信息，则返回空字符串。
+    提取以下地址中的人名。
+
+    # 提取规则
+    人名通常在最前。
+    人名包括中文名、英文名。
+
     # 地址内容
     {addr}
-    '''
-    output_human_name = '''
+
     # 回复格式
-    不要返回多余的内容(解释、说明等)，未提取到的字段给空字符串
+    直接回复提取到的人名字符串，不超过10个字符。不要解释，不要返回JSON，不要输出多余内容。未提取到请直接返回空字符串。
     '''
-    messages = MsgList(HumanMsg(content=prompt_human_name.format(addr=text) + output_human_name))
+
+    messages = MsgList(HumanMsg(content=prompt_human_name.format(addr=text)))
+
     output = ''
     for i in qwen2_5_14b.stream(messages.to_json()):
         output += i
-    return output
+    # 清洗输出
+    clean_output = output
+    clean_output = output.strip().replace('\n', '').replace('\r', '').strip('\'"')
+    clean_output = re.sub(r'[^\u4e00-\u9fa5a-zA-Z]', '', clean_output)  # 只保留中英文
+
+    # 如果为空则返回 None
+    if not clean_output:
+        return None
+
+    return clean_output[:10]
 
 
 def llm_extract(text: str) -> dict[str, Any] | None:

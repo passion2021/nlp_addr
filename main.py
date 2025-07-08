@@ -90,7 +90,8 @@ def extract_addr(item: LLMExtractAddr):
     text = item.text
     addr = addressrec.run(text, True, False)
     human_name = llm_extract_human_name(text)
-    addr["name"] = human_name
+    if human_name:
+        addr["name"] = human_name
     return ResponseModel(state=200, msg="ok", data=addr)
 
 
