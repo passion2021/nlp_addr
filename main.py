@@ -1,6 +1,6 @@
 import json
 import traceback
-import addressrec
+from libs import addressrec
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
