@@ -177,7 +177,5 @@ testcases/html
 /script
 /chroma_data
 bge_onnx/
-.chainlit
-.files
 /logs
 
